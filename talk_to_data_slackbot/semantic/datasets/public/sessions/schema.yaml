@@ -1,0 +1,45 @@
+name: sessions
+source:
+  type: postgres
+  table: sessions
+description: >-
+  One row per app session. Active users = distinct user_id with at least one session in the period;
+  the default window is 30 days ending at the latest date in this table. activity_type is browse,
+  listen or read. DATE ANCHORING: the data ends at the latest date in this table (MAX(session_date)).
+  Never use CURRENT_DATE or NOW(). A relative period such as 'the last 30 days' or 'this month' ends
+  at that latest date, and the answer must state the dates it used.
+
+columns:
+  - name: session_id
+    type: integer
+    description: >-
+      Unique identifier for the session.
+  - name: user_id
+    type: integer
+    description: >-
+      Foreign key to users.user_id.
+  - name: session_date
+    type: datetime
+    description: >-
+      When the session happened. Alias: session_day (a label only; in SQL use the column name
+      session_date).
+    alias: session_day
+  - name: duration_minutes
+    type: integer
+    description: >-
+      Session length in minutes. Alias: session_minutes (a label only; in SQL use the column name
+      duration_minutes).
+    alias: session_minutes
+  - name: activity_type
+    type: string
+    description: >-
+      What the user did: browse, listen or read. Alias: activity (a label only; in SQL use the
+      column name activity_type).
+    alias: activity
+
+relations:
+  - name: session_user
+    description: >-
+      Links a session to its user (many sessions per user).
+    from: sessions.user_id
+    to: users.user_id

@@ -1,0 +1,35 @@
+name: users
+source:
+  type: postgres
+  table: users
+description: >-
+  One row per user. New users = count of users by signup_date (for example, new users in March 2026 =
+  signup_date in that month). country is one of US, EU, India or Rest ('Rest' is a real value, not a
+  missing one). device_type is one of Web, Android or iOS. DATE ANCHORING: the data ends at the latest
+  date in this table (MAX(signup_date)). Never use CURRENT_DATE or NOW(). A relative period such as
+  'the last 30 days' or 'this month' ends at that latest date, and the answer must state the dates it
+  used.
+
+columns:
+  - name: user_id
+    type: integer
+    description: >-
+      Unique identifier for the user.
+  - name: signup_date
+    type: datetime
+    description: >-
+      When the user signed up. Alias: signed_up_on (a label only; in SQL use the column name
+      signup_date).
+    alias: signed_up_on
+  - name: country
+    type: string
+    description: >-
+      User country: US, EU, India or Rest. Alias: user_country (a label only; in SQL use the
+      column name country).
+    alias: user_country
+  - name: device_type
+    type: string
+    description: >-
+      Device type: Web, Android or iOS. Alias: device (a label only; in SQL use the column name
+      device_type).
+    alias: device

@@ -1,0 +1,59 @@
+name: trials
+source:
+  type: postgres
+  table: trials
+description: >-
+  One row per free trial; each user has at most one trial. Trial conversion rate = converted /
+  (converted + canceled), reported as a percentage (for example 50.03, not 0.5003). Trials with
+  outcome IS NULL have no recorded outcome (their end date has passed, so they are not in progress):
+  exclude them from the rate and say how many were excluded. Never divide by all trials. DATE
+  ANCHORING: the data ends at the latest date in this table (MAX(started_at)). Never use CURRENT_DATE
+  or NOW(). A relative period such as 'the last 30 days' or 'this month' ends at that latest date, and
+  the answer must state the dates it used.
+
+columns:
+  - name: trial_id
+    type: integer
+    description: >-
+      Unique identifier for the trial.
+  - name: user_id
+    type: integer
+    description: >-
+      Foreign key to users.user_id.
+  - name: started_at
+    type: datetime
+    description: >-
+      When the trial started. Alias: trial_start (a label only; in SQL use the column name
+      started_at).
+    alias: trial_start
+  - name: ends_at
+    type: datetime
+    description: >-
+      When the trial is scheduled to end. Alias: trial_end (a label only; in SQL use the column
+      name ends_at).
+    alias: trial_end
+  - name: outcome
+    type: string
+    description: >-
+      How the trial ended: converted (became a paid subscription) or canceled. NULL means no
+      recorded outcome. Alias: trial_outcome (a label only; in SQL use the column name outcome).
+    alias: trial_outcome
+  - name: outcome_at
+    type: datetime
+    description: >-
+      When the outcome happened. Alias: trial_outcome_date (a label only; in SQL use the column
+      name outcome_at).
+    alias: trial_outcome_date
+
+relations:
+  - name: trial_user
+    description: >-
+      Links a trial to its user (one trial per user).
+    from: trials.user_id
+    to: users.user_id
+  - name: trial_subscription
+    description: >-
+      Links a trial to the user's subscription (one subscription per user, so this join does not
+      multiply rows).
+    from: trials.user_id
+    to: subscriptions.user_id

@@ -8,3 +8,8 @@ dist/
 .idea/
 .vscode/
 .DS_Store
+.superpowers/
+talk_to_data_slackbot/semantic/_generated/
+spike/
+/datasets/
+pandasai.log
