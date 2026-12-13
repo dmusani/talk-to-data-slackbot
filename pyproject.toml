@@ -1,0 +1,21 @@
+[tool.poetry]
+name = "anomaly-agent"
+version = "0.1.0"
+description = "Anomaly detection agent"
+authors = []
+readme = "README.md"
+packages = [{ include = "anomaly_agent" }]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+python-dotenv = "^1.0.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0.0"
+
+[tool.poetry.scripts]
+anomaly-agent = "anomaly_agent.main:main"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
