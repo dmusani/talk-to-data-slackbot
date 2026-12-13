@@ -28,4 +28,5 @@ Plan: `docs/superpowers/plans/2026-12-13-slackbot-mvp.md`
 - Code guard is an AST denylist; Docker sandbox is the recommended next step.
 - Row limit is 100,000 and rejects (it does not truncate).
 - Data ends around late September 2026; relative dates anchor to the latest date in the data.
-- Deferred: indirect PII phrasings, per-user limits, unscrubbed question logging, `pandasai.log` not git-ignored.
+- Per-user rate limit is 15 questions a minute (`RATE_LIMIT_PER_MINUTE`); the logged question has PII masked.
+- Deferred: indirect PII phrasings.

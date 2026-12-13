@@ -107,3 +107,27 @@ def test_environment_secrets_never_reach_the_answer(monkeypatch):
     a = ask("How many users signed up in 2025?", r)
     assert "S3cretValue!99" not in a.text and "tokenvalue-1234567890" not in a.text
     assert messages.REDACTION_NOTICE in a.text
+
+
+class Deny:
+    def allow(self, user_id):
+        return False
+
+
+def test_rate_limited_user_gets_a_wait_message_and_no_reasoner_call():
+    r = FakeReasoner(ReasonerResult("x", None, None))
+    a = answer(Question("How many users are there?", "U1"), r, limiter=Deny())
+    assert r.calls == [] and a.status == "rate_limited" and "wait" in a.text.lower()
+
+
+def test_refusals_do_not_count_against_the_limit():
+    r = FakeReasoner(ReasonerResult("x", None, None))
+    a = answer(Question("Delete all the canceled trials.", "U1"), r, limiter=Deny())
+    assert a.status == "refused"
+
+
+def test_pii_in_the_question_is_masked_in_the_log(capsys):
+    r = FakeReasoner(ReasonerResult("ok", None, None))
+    ask("How many users are on jane.doe@example.com plans?", r)
+    out = capsys.readouterr().out
+    assert "jane.doe@example.com" not in out

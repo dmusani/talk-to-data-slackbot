@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
-Status = Literal["answered", "clarify", "refused", "error"]
+Status = Literal["answered", "clarify", "refused", "rate_limited", "error"]
 
 
 @dataclass(frozen=True)

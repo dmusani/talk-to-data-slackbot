@@ -15,6 +15,7 @@ from talk_to_data_slackbot.guardrails.pii import check_pii
 MAX_ROWS_SHOWN = 10
 MASK = "[removed]"
 NEED_QUESTION = "What would you like to know? Ask me a question about users, trials, subscriptions, payments or sessions."
+RATE_LIMITED = "You're asking quickly. Please wait a minute and try again."
 NO_DATA = "There is no data matching that question."
 FRIENDLY_ERROR = "Sorry, I couldn't answer that just now. Please try rephrasing the question."
 
@@ -37,7 +38,7 @@ def _render(data: dict[str, dict]) -> tuple[str, int]:
     return "\n".join(lines) + f"\n({tail})", len(rows)
 
 
-def answer(question: Question, reasoner: Reasoner) -> Answer:
+def answer(question: Question, reasoner: Reasoner, limiter=None) -> Answer:
     start = time.monotonic()
     events: list[str] = []
     sql, row_count = None, None
@@ -49,6 +50,9 @@ def answer(question: Question, reasoner: Reasoner) -> Answer:
     elif verdict is not None and not verdict.allowed:
         events.append(f"input:{verdict.category}")
         result = Answer(verdict.message, None, [], "refused")
+    elif limiter is not None and not limiter.allow(question.user_id):
+        events.append("rate_limited")
+        result = Answer(RATE_LIMITED, None, [], "rate_limited")
     else:
         try:
             raw = reasoner.run(text_in)
@@ -73,7 +77,7 @@ def answer(question: Question, reasoner: Reasoner) -> Answer:
             result = Answer(FRIENDLY_ERROR, None, [], "error")
 
     log_event(
-        question=question.text, user_id=question.user_id, status=result.status, sql=result.sql,
+        question=scrub(question.text, _env_secrets()).text, user_id=question.user_id, status=result.status, sql=result.sql,
         row_count=row_count, guardrail_events=events, latency_ms=int((time.monotonic() - start) * 1000),
     )
     return result
