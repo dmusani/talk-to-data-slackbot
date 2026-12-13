@@ -1,0 +1,48 @@
+name: payments
+source:
+  type: postgres
+  table: payments
+description: >-
+  One row per payment. Revenue = SUM(amount_usd), by payment_date; amounts are $10 to $100 and there
+  are no refunds. Only paid subscriptions have payments. Revenue by plan needs payments joined to
+  subscriptions on subscription_id (no orphan payments). DATE ANCHORING: the data ends at the latest
+  date in this table (MAX(payment_date)). Never use CURRENT_DATE or NOW(). A relative period such as
+  'the last 30 days' or 'this month' ends at that latest date, and the answer must state the dates it
+  used.
+
+columns:
+  - name: payment_id
+    type: integer
+    description: >-
+      Unique identifier for the payment.
+  - name: subscription_id
+    type: integer
+    description: >-
+      Foreign key to subscriptions.subscription_id. The relationship is one-to-many: a
+      subscription has many payments, so aggregate payments before joining, or count distinct
+      subscription_id.
+  - name: payment_date
+    type: datetime
+    description: >-
+      When the payment was made. Alias: paid_on (a label only; in SQL use the column name
+      payment_date).
+    alias: paid_on
+  - name: amount_usd
+    type: float
+    description: >-
+      Payment amount in US dollars. Alias: payment_amount (a label only; in SQL use the column
+      name amount_usd).
+    alias: payment_amount
+  - name: method
+    type: string
+    description: >-
+      Payment method: card, paypal, apple_pay or google_pay. Alias: payment_method (a label only;
+      in SQL use the column name method).
+    alias: payment_method
+
+relations:
+  - name: payment_subscription
+    description: >-
+      Links a payment to its subscription (many payments per subscription, one-to-many).
+    from: payments.subscription_id
+    to: subscriptions.subscription_id

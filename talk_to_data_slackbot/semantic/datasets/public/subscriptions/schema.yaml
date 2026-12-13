@@ -1,0 +1,69 @@
+name: subscriptions
+source:
+  type: postgres
+  table: subscriptions
+description: >-
+  One row per subscription; each user has one. plan is free, monthly or annual; status is active,
+  canceled or expired. Subscribers and Active subscriptions: status = 'active', and this includes the
+  free plan, so the answer must say the free plan is included. Paying subscribers and Active paying
+  subscriptions: the same, restricted to plan IN ('monthly','annual'). Cancellation rate:
+  subscriptions with status = 'canceled' (not 'expired') divided by the subscriptions in the group, as
+  a percentage; use paid plans unless the question says otherwise. Churned subscriptions: status IN
+  ('canceled','expired'), includes the free plan and must say so. Churned paying subscriptions: the
+  same for monthly and annual only. Monthly churn rate = subscriptions that ended in the month (by
+  end_date) divided by those active at the start of the month, for the same population, as a
+  percentage. DATE ANCHORING: the data ends at the latest date in this table (MAX(start_date)). Never
+  use CURRENT_DATE or NOW(). A relative period such as 'the last 30 days' or 'this month' ends at that
+  latest date, and the answer must state the dates it used.
+
+columns:
+  - name: subscription_id
+    type: integer
+    description: >-
+      Unique identifier for the subscription.
+  - name: user_id
+    type: integer
+    description: >-
+      Foreign key to users.user_id (one subscription per user).
+  - name: plan
+    type: string
+    description: >-
+      The plan: free, monthly or annual. Alias: subscription_plan (a label only; in SQL use the
+      column name plan).
+    alias: subscription_plan
+  - name: start_date
+    type: datetime
+    description: >-
+      When the subscription started. Alias: subscription_start (a label only; in SQL use the
+      column name start_date).
+    alias: subscription_start
+  - name: end_date
+    type: datetime
+    description: >-
+      When the subscription ended (NULL while active). Alias: subscription_end (a label only; in
+      SQL use the column name end_date).
+    alias: subscription_end
+  - name: status
+    type: string
+    description: >-
+      Current status: active, canceled or expired. Alias: subscription_status (a label only; in
+      SQL use the column name status).
+    alias: subscription_status
+  - name: subscription_length_days
+    type: integer
+    description: >-
+      Length of the subscription in whole days (uses today's date if still active).
+    expression: "CAST(COALESCE(end_date, CURRENT_DATE) AS DATE) - CAST(start_date AS DATE)"
+    alias: subscription_length_days
+
+relations:
+  - name: subscription_user
+    description: >-
+      Links a subscription to its user.
+    from: subscriptions.user_id
+    to: users.user_id
+  - name: subscription_payments
+    description: >-
+      One subscription has many payments (one-to-many).
+    from: subscriptions.subscription_id
+    to: payments.subscription_id

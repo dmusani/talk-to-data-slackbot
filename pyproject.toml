@@ -1,20 +1,27 @@
 [tool.poetry]
-name = "anomaly-agent"
+name = "talk-to-data-slackbot"
 version = "0.1.0"
-description = "Anomaly detection agent"
+description = "Talk-to-data Slackbot agent"
 authors = []
 readme = "README.md"
-packages = [{ include = "anomaly_agent" }]
+packages = [{ include = "talk_to_data_slackbot" }]
 
 [tool.poetry.dependencies]
-python = "^3.11"
+python = ">=3.11,<3.12"
 python-dotenv = "^1.0.0"
+pyyaml = "^6.0.4"
+pandasai = "^3.0.0"
+pandasai-litellm = "^0.0.1"
+pandasai-sql = "^0.1.7"
+slack-bolt = "^1.31.1"
+psycopg2-binary = "^2.9.13"
+sqlglot = ">=25.0.3,<26"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.0.0"
 
 [tool.poetry.scripts]
-anomaly-agent = "anomaly_agent.main:main"
+talk-to-data-slackbot = "talk_to_data_slackbot.main:main"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
