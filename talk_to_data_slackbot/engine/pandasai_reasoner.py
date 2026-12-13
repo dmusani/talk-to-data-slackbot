@@ -28,6 +28,7 @@ from talk_to_data_slackbot.semantic.loader import load_columns
 from talk_to_data_slackbot.semantic.materialize import allowed_tables, materialize_datasets
 
 DEFAULT_MODEL = "gpt-4.1-mini"
+DEFAULT_LLM_TIMEOUT_SECONDS = 30
 STYLE = (
     "\n\nAnswer in one or two sentences that give the figure, state which definition you used "
     "(for example whether the free plan is included) and, for relative periods, the dates used. "
@@ -68,8 +69,9 @@ class PandasAIReasoner:
         settings = DbSettings.from_env(env)
         os.environ["PGOPTIONS"] = settings.options()  # PandasAI's own connections pick this up
         model = llm_model or env.get("OPENAI_MODEL") or DEFAULT_MODEL
+        timeout = int(env.get("LLM_TIMEOUT_SECONDS") or DEFAULT_LLM_TIMEOUT_SECONDS)
         pai.config.set({
-            "llm": LiteLLM(model=model), "max_retries": 2, "verbose": False,
+            "llm": LiteLLM(model=model, timeout=timeout), "max_retries": 2, "verbose": False,
             "save_logs": False, "file_manager": DefaultFileManager(),
         })
         self._factory = agent_factory or self._real_factory(env, settings)

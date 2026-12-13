@@ -109,3 +109,13 @@ def test_retry_cap_is_two_and_session_options_set(monkeypatch):
     assert pai.config.get().max_retries == 2
     assert "statement_timeout=10000" in os.environ["PGOPTIONS"]
     assert "default_transaction_read_only=on" in os.environ["PGOPTIONS"]
+
+
+def test_llm_calls_have_a_timeout_by_default_and_it_can_be_overridden():
+    import pandasai as pai
+
+    PandasAIReasoner(ENV, llm_model="m", agent_factory=lambda: FakeAgent(NumberResponse(1)))
+    assert pai.config.get().llm.params["timeout"] == 30
+    PandasAIReasoner({**ENV, "LLM_TIMEOUT_SECONDS": "12"}, llm_model="m",
+                     agent_factory=lambda: FakeAgent(NumberResponse(1)))
+    assert pai.config.get().llm.params["timeout"] == 12

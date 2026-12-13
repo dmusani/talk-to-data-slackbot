@@ -36,4 +36,4 @@ Socket Mode on, bot scopes `app_mentions:read`, `chat:write`, `im:history`, `im:
 - Generated SQL is checked (single SELECT, allow-listed tables, PII columns only inside COUNT). Generated Python is checked by an AST **denylist**, and replies are scrubbed for PII and secrets.
 - The code guard is a denylist, so it blocks known routes, not every possible one. Keep the bot in a trusted channel and run it with only the environment variables it needs.
 - Recommended first follow-up: run generated code in the PandasAI Docker sandbox.
-- Not yet built: LLM timeout, per-user rate limit, scrubbing of the raw question in logs.
+- Not yet built: per-user rate limit, scrubbing of the raw question in logs.
