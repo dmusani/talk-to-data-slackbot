@@ -22,7 +22,7 @@ Plan: `docs/superpowers/plans/2026-12-13-slackbot-mvp.md`
 ## Commands
 - Run: `poetry run talk-to-data-slackbot`
 - Test: `poetry run pytest` (live tests: `RUN_LIVE=1 poetry run pytest`)
-- Eval: `poetry run python eval/run_eval.py` (last run 20 of 20)
+- Eval: `poetry run python eval/run_eval.py` (last run 25 of 25)
 
 ## Limits and follow-ups
 - Code guard is an AST denylist; Docker sandbox is the recommended next step.

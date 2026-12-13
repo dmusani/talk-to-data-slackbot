@@ -71,7 +71,7 @@ class PandasAIReasoner:
         model = llm_model or env.get("OPENAI_MODEL") or DEFAULT_MODEL
         timeout = int(env.get("LLM_TIMEOUT_SECONDS") or DEFAULT_LLM_TIMEOUT_SECONDS)
         pai.config.set({
-            "llm": LiteLLM(model=model, timeout=timeout), "max_retries": 2, "verbose": False,
+            "llm": LiteLLM(model=model, timeout=timeout), "max_retries": 3, "verbose": False,
             "save_logs": False, "file_manager": DefaultFileManager(),
         })
         self._factory = agent_factory or self._real_factory(env, settings)

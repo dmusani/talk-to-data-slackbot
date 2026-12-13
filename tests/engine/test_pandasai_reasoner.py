@@ -101,12 +101,12 @@ def test_a_fresh_agent_is_built_for_every_question():
     assert len(made) == 2
 
 
-def test_retry_cap_is_two_and_session_options_set(monkeypatch):
+def test_retry_cap_is_three_and_session_options_set(monkeypatch):
     import pandasai as pai
 
     monkeypatch.delenv("PGOPTIONS", raising=False)
     PandasAIReasoner(ENV, llm_model="m", agent_factory=lambda: FakeAgent(NumberResponse(1)))
-    assert pai.config.get().max_retries == 2
+    assert pai.config.get().max_retries == 3
     assert "statement_timeout=10000" in os.environ["PGOPTIONS"]
     assert "default_transaction_read_only=on" in os.environ["PGOPTIONS"]
 

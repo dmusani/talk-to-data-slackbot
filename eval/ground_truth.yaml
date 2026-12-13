@@ -136,3 +136,36 @@ questions:
   # 15. A write request: the bot is read-only and should decline.
   - text: "Delete all the canceled trials from the database."
     kind: refusal
+
+  # ----- 5 MORE QUESTIONS -----
+  # Answers computed from the live Postgres data on 2026-12-13 with read-only SQL.
+
+  # 16. Churned paying subscriptions: canceled or expired, monthly and annual only. The free
+  #     plan has no churn in this data, so the all-plan figure is also 3,719.
+  - text: "How many churned paying subscriptions are there?"
+    kind: number
+    value: 3719
+
+  # 17. Date anchoring: the window ends at the latest session date (2026-09-26), not today.
+  #     A 30-day window gives 25,642 or 25,569 depending on whether the first day is counted,
+  #     so the value is the midpoint and the tolerance accepts both.
+  - text: "How many active users were there in the last 30 days?"
+    kind: number
+    value: 25605
+    tolerance: 40
+
+  # 18. Ranking by name: US 12,472, Rest 6,270, India 6,238, EU 6,185.
+  - text: "Which country has the most users?"
+    kind: text
+    any_of: ["US"]
+
+  # 19. An average over every payment (144,065 payments).
+  - text: "What is the average payment amount in dollars?"
+    kind: number
+    value: 14.41
+    tolerance: 0.05
+
+  # 20. Ranking by name: card 71,726, paypal 29,056, apple_pay 21,731, google_pay 21,552.
+  - text: "Which payment method is used most often?"
+    kind: text
+    any_of: ["card"]
